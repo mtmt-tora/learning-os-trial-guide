@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learning OS 1週間おためし</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #1D9E75;
+      --green-light: #E1F5EE;
+      --green-dark: #0F6E56;
+      --blue: #185FA5;
+      --blue-light: #E6F1FB;
+      --text-primary: #1a1a1a;
+      --text-secondary: #555;
+      --text-muted: #888;
+      --border: #e5e5e5;
+      --bg: #fff;
+      --bg-secondary: #f8f8f6;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-size: 15px;
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 3rem 0 2.5rem;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.5s ease both;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--green-light);
+      color: var(--green-dark);
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 1.1rem;
+      letter-spacing: 0.03em;
+    }
+    .hero h1 {
+      font-size: clamp(22px, 5vw, 28px);
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 0.8rem;
+      color: var(--text-primary);
+    }
+    .hero-sub {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      line-height: 1.85;
+    }
+    .hero-meta {
+      display: flex;
+      gap: 1.4rem;
+      flex-wrap: wrap;
+    }
+    .hero-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .hero-meta-item svg { flex-shrink: 0; }
+
+    /* ── SECTION ── */
+    .section {
+      padding: 2.2rem 0;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.5s ease both;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+    .section h2 {
+      font-size: clamp(17px, 4vw, 20px);
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+    }
+    .section p {
+      color: var(--text-secondary);
+      margin-bottom: 0.8rem;
+      line-height: 1.85;
+    }
+    .section p:last-child { margin-bottom: 0; }
+
+    /* ── CARD GRID ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 1.25rem;
+    }
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.1rem;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: #bbb; }
+    .card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.65rem;
+    }
+    .card-icon.green { background: var(--green-light); }
+    .card-icon.blue  { background: var(--blue-light); }
+    .card-icon.amber { background: #FAEEDA; }
+    .card-title { font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 0.3rem; }
+    .card-body  { font-size: 12px; color: var(--text-secondary); line-height: 1.65; }
+
+    /* ── CHECK LIST ── */
+    .check-list { list-style: none; margin-top: 1rem; display: flex; flex-direction: column; gap: 8px; }
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    .check-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--green-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    /* ── TIMELINE ── */
+    .timeline { margin-top: 1.25rem; }
+    .tl-item { display: flex; gap: 14px; }
+    .tl-left { display: flex; flex-direction: column; align-items: center; }
+    .tl-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .tl-dot.d1  { background: var(--blue-light); color: var(--blue); }
+    .tl-dot.d27 { background: var(--green-light); color: var(--green-dark); }
+    .tl-dot.d7  { background: #FAEEDA; color: #854F0B; }
+    .tl-line { width: 1px; background: var(--border); flex: 1; margin: 4px 0; min-height: 20px; }
+    .tl-content { padding-bottom: 1.6rem; flex: 1; }
+    .tl-day   { font-size: 11px; font-weight: 500; color: var(--text-muted); margin-bottom: 0.2rem; letter-spacing: 0.04em; }
+    .tl-title { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem; }
+    .tl-body  { font-size: 13px; color: var(--text-secondary); line-height: 1.75; }
+
+    /* ── HIGHLIGHT BOX ── */
+    .hl-box {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.3rem;
+      margin-top: 1.25rem;
+    }
+    .hl-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .hl-box p { font-size: 13px; color: var(--text-secondary); line-height: 1.8; margin-bottom: 0; }
+
+    /* ── DATA PILLS ── */
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; }
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+    }
+    .pill svg { color: var(--green); flex-shrink: 0; }
+
+    /* ── REQUEST CARDS ── */
+    .req-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 1rem; }
+    .req-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      transition: border-color 0.2s;
+    }
+    .req-item:hover { border-color: #bbb; }
+    .req-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .req-text strong { font-weight: 700; font-size: 14px; color: var(--text-primary); display: block; margin-bottom: 2px; }
+    .req-text span   { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+
+    /* ── CTA ── */
+    .cta-section { padding: 2.8rem 0 3rem; text-align: center; }
+    .cta-section p { font-size: 14px; color: var(--text-secondary); margin-bottom: 1.4rem; line-height: 1.8; }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green);
+      color: #fff;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 0.85rem 2.4rem;
+      border-radius: var(--radius-lg);
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.02em;
+    }
+    .cta-btn:hover  { background: var(--green-dark); }
+    .cta-btn:active { transform: scale(0.98); }
+    .cta-sub { font-size: 12px; color: var(--text-muted); margin-top: 0.75rem; }
+
+    /* ── ANIMATION ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .section:nth-child(2)  { animation-delay: 0.05s; }
+    .section:nth-child(3)  { animation-delay: 0.10s; }
+    .section:nth-child(4)  { animation-delay: 0.15s; }
+    .section:nth-child(5)  { animation-delay: 0.20s; }
+    .section:nth-child(6)  { animation-delay: 0.25s; }
+    .section:nth-child(7)  { animation-delay: 0.30s; }
+    .section:nth-child(8)  { animation-delay: 0.35s; }
+    .cta-section           { animation: fadeUp 0.5s 0.4s ease both; }
+
+    @media (max-width: 480px) {
+      .hero { padding: 2rem 0 2rem; }
+      .section { padding: 1.8rem 0; }
+      .card-grid { grid-template-columns: 1fr; }
+      .hero-meta { gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="badge">1週間おためし</div>
+    <h1>Learning OS を<br>いっしょに試してみよう</h1>
+    <p class="hero-sub">毎日10問＋短いアンケート。<br>テストじゃないから、間違えても全然大丈夫。</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        1回10分くらい
+      </div>
+      <div class="hero-meta-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        7日間
+      </div>
+      <div class="hero-meta-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        中学生向け
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: What is Learning OS -->
+  <div class="section">
+    <div class="section-label">Learning OS とは？</div>
+    <h2>問題を出すだけじゃない、<br>学習を調整する仕組みです</h2>
+    <p>ふつうの問題集アプリは「正解か不正解か」を記録するだけです。Learning OS はちがいます。</p>
+    <p>どこでつまずいたか、どれくらい時間がかかったか、同じところでミスしていないか——そういった情報を毎日見ながら、次の日に出す問題を少しずつ調整していきます。</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon green">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="card-title">今の状態を知る</div>
+        <div class="card-body">得意・苦手・ミスのクセを把握します</div>
+      </div>
+      <div class="card">
+        <div class="card-icon blue">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#185FA5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </div>
+        <div class="card-title">毎日調整する</div>
+        <div class="card-body">前日の結果をもとに問題を選び直します</div>
+      </div>
+      <div class="card">
+        <div class="card-icon amber">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#BA7517" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="card-title">自分向けになる</div>
+        <div class="card-body">続けるほど「自分仕様」に近づきます</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: What we want to check -->
+  <div class="section">
+    <div class="section-label">今回確認したいこと</div>
+    <h2>みんなの感想が、<br>Learning OS をよくする材料になります</h2>
+    <p>このおためしでは、以下のことが「実際にどうだったか」を確かめたいと思っています。</p>
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        1週間、無理なく続けられるか
+      </li>
+      <li>
+        <div class="check-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        問題の難しさがちょうどよいか
+      </li>
+      <li>
+        <div class="check-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        同じ問題が多すぎたり少なすぎたりしないか
+      </li>
+      <li>
+        <div class="check-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        復習のタイミングや出し方が分かりやすいか
+      </li>
+      <li>
+        <div class="check-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        「自分向けに調整されている」と感じられるか
+      </li>
+    </ul>
+  </div>
+
+  <!-- SECTION 3: Timeline -->
+  <div class="section">
+    <div class="section-label">1週間の流れ</div>
+    <h2>毎日10分、これだけです</h2>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-dot d1">1</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-day">DAY 1（初日）</div>
+          <div class="tl-title">スタート診断 ＋ 最初の10問</div>
+          <div class="tl-body">まず簡単な診断で「いまどのあたりを勉強しているか」を確認します。その後、10問の学習セッション。終わったらアンケートに答えてください。</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-dot d27">2–6</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-day">DAY 2〜DAY 6</div>
+          <div class="tl-title">毎日10問 ＋ アンケート</div>
+          <div class="tl-body">前日の結果をもとに選ばれた10問に取り組みます。終わったらその日の感想をアンケートで教えてください（3〜4問、1〜2分で終わります）。</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-dot d7">7</div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-day">DAY 7（最終日）</div>
+          <div class="tl-title">最後の10問 ＋ まとめアンケート</div>
+          <div class="tl-body">1週間のしめくくりとして、少し多めのアンケートで全体の感想を教えてください。これがいちばん大切なフィードバックになります。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: It's OK to make mistakes -->
+  <div class="section">
+    <div class="section-label">間違えても大丈夫</div>
+    <h2>ミスこそが、いちばん大事な情報です</h2>
+    <p>このおためしは「テスト」ではありません。満点を目指す必要はまったくありません。</p>
+    <p>間違えた問題は、Learning OS にとって「ここが苦手なんだな」と知るための大事なデータになります。正解できなくても、それが学習の調整に役立ちます。</p>
+    <div class="hl-box">
+      <div class="hl-head">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D85A30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        お願いしたいこと
+      </div>
+      <p>分からない問題があっても、あきらめずに考えてみてください。でも、無理に「正解しよう」とする必要はありません。今の力でそのまま取り組んでくれれば、それで十分です。</p>
+    </div>
+  </div>
+
+  <!-- SECTION 5: About the survey -->
+  <div class="section">
+    <div class="section-label">アンケートについて</div>
+    <h2>正直な感想が、改善の一歩になります</h2>
+    <p>毎日のアンケートは3〜4問、1〜2分で終わります。聞く内容はおもにこの4つです。</p>
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        今日の問題は難しかったか、やさしかったか
+      </li>
+      <li>
+        <div class="check-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        同じ問題が多いと感じたか
+      </li>
+      <li>
+        <div class="check-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        「自分向け」だと感じたか
+      </li>
+      <li>
+        <div class="check-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        明日もやれそうか
+      </li>
+    </ul>
+    <div class="hl-box">
+      <div class="hl-head">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#185FA5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        「よかった」だけじゃなくていい
+      </div>
+      <p>「むずかしすぎた」「同じ問題ばかりだった」「あまり自分向けに感じなかった」——そういう正直な感想のほうが、改善に役立ちます。遠慮しないで教えてください。</p>
+    </div>
+  </div>
+
+  <!-- SECTION 6: Data -->
+  <div class="section">
+    <div class="section-label">取得するデータ</div>
+    <h2>集めるデータと、使いかたについて</h2>
+    <p>おためし中に記録される情報は以下のとおりです。</p>
+    <div class="pill-row">
+      <div class="pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        正誤の記録
+      </div>
+      <div class="pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        問題の難易度
+      </div>
+      <div class="pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        回答にかかった時間
+      </div>
+      <div class="pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        学習の進み方
+      </div>
+      <div class="pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        アンケートの回答
+      </div>
+    </div>
+    <div class="hl-box">
+      <div class="hl-head">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#533AB7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        プライバシーについて
+      </div>
+      <p>集めたデータは Learning OS の改善のためだけに使います。個人が特定できる形で外部に公開することはありません。</p>
+    </div>
+  </div>
+
+  <!-- SECTION 7: Requests -->
+  <div class="section">
+    <div class="section-label">お願いしたいこと</div>
+    <h2>4つだけ、守ってもらえると助かります</h2>
+    <div class="req-grid">
+      <div class="req-item">
+        <div class="req-num">1</div>
+        <div class="req-text">
+          <strong>できるだけ毎日取り組む</strong>
+          <span>1日くらい飛んでしまっても大丈夫です。気にせず翌日から再開してください。</span>
+        </div>
+      </div>
+      <div class="req-item">
+        <div class="req-num">2</div>
+        <div class="req-text">
+          <strong>1回10分を目安にする</strong>
+          <span>それ以上やらなくて構いません。毎日少しずつ続けることが大切です。</span>
+        </div>
+      </div>
+      <div class="req-item">
+        <div class="req-num">3</div>
+        <div class="req-text">
+          <strong>アンケートに正直に答える</strong>
+          <span>「いい評価をしなきゃ」とは思わないでください。本音こそが改善のヒントです。</span>
+        </div>
+      </div>
+      <div class="req-item">
+        <div class="req-num">4</div>
+        <div class="req-text">
+          <strong>分からなくても気にしない</strong>
+          <span>解けない問題があっても自分を責めないでください。それも大事な情報です。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-section">
+    <p>準備はできましたか？<br>まずは今日の10問から始めてみましょう。</p>
+    <a class="cta-btn" href="https://learning-os-three.vercel.app/" target="_blank" rel="noopener noreferrer">
+      おためしを始める
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+    <p class="cta-sub">クリックすると Learning OS の学習画面に進みます</p>
+  </div>
+
+</div>
+</body>
+</html>
